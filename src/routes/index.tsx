@@ -21,6 +21,12 @@ type TrackedCardRow = Doc<'trackedProducts'> & {
   url: string | null
 }
 
+function getRowClassName(card: TrackedCardRow) {
+  return card.marketPrice !== null && card.marketPrice <= card.requestedPrice
+    ? 'bg-green-100 hover:bg-green-200 dark:bg-green-950 dark:hover:bg-green-900'
+    : undefined
+}
+
 function createColumns(
   onEdit: (card: TrackedCardRow) => void,
 ): Array<ColumnDef<TrackedCardRow>> {
@@ -211,7 +217,11 @@ function TrackedCardsTable() {
 
   return (
     <>
-      <DataTable columns={createColumns(setSelectedCard)} data={tableData} />
+      <DataTable
+        columns={createColumns(setSelectedCard)}
+        data={tableData}
+        getRowClassName={getRowClassName}
+      />
       <TrackSidebar
         product={
           selectedCard

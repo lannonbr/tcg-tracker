@@ -43,6 +43,7 @@ type DataTableProps<TData, TValue> = {
   columns: Array<ColumnDef<TData, TValue>>
   data: Array<TData>
   filterColumnId?: string
+  getRowClassName?: (row: TData) => string | undefined
 }
 
 function SortHeaderButton({
@@ -73,6 +74,7 @@ export function DataTable<TData, TValue>({
   columns,
   data,
   filterColumnId,
+  getRowClassName,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -135,6 +137,7 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
+                  className={getRowClassName?.(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
