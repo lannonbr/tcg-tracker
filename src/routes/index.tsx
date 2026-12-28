@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAction, useQuery } from 'convex/react'
 import { api } from 'convex/_generated/api'
 import type { Doc } from 'convex/_generated/dataModel'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/data-table'
 import { DataTable, SortHeaderButton } from '@/components/data-table'
 import { ProductHoverPreview } from '@/components/ProductHoverPreview'
 import { TrackSidebar } from '@/components/TrackedSidebar'
@@ -29,7 +29,7 @@ function getRowClassName(card: TrackedCardRow) {
 
 function createColumns(
   onEdit: (card: TrackedCardRow) => void,
-): Array<ColumnDef<TrackedCardRow>> {
+): Array<DataTableColumnDef<TrackedCardRow>> {
   return [
     {
       accessorKey: 'productName',
@@ -41,6 +41,7 @@ function createColumns(
         />
       ),
       enableSorting: true,
+      sortFn: 'alphanumeric',
       cell: ({ row }) => (
         <ProductHoverPreview
           imageUrl={row.original.imageUrl}
@@ -62,6 +63,7 @@ function createColumns(
         />
       ),
       enableSorting: true,
+      sortFn: 'alphanumeric',
       cell: ({ row }) => (
         <Link
           to="/products/$groupId"
@@ -101,7 +103,7 @@ function createColumns(
         />
       ),
       enableSorting: true,
-      sortingFn: (rowA, rowB, columnId) => {
+      sortFn: (rowA, rowB, columnId) => {
         const a =
           rowA.getValue<number | null>(columnId) ?? Number.NEGATIVE_INFINITY
         const b =

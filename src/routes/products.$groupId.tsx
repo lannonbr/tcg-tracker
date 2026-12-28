@@ -8,8 +8,8 @@ import { api } from 'convex/_generated/api'
 import { useAction, useQuery } from 'convex/react'
 import { useEffect, useState } from 'react'
 import type { Doc } from 'convex/_generated/dataModel'
-import type { ColumnDef } from '@tanstack/react-table'
 import type { ProductData } from 'convex/products'
+import type { DataTableColumnDef } from '@/components/data-table'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -39,7 +39,7 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 function createColumns(
   onTrack: (product: ProductRow) => void,
   trackedMap: Map<number, Doc<'trackedProducts'>>,
-): Array<ColumnDef<ProductRow>> {
+): Array<DataTableColumnDef<ProductRow>> {
   return [
     {
       accessorKey: 'name',
@@ -51,6 +51,7 @@ function createColumns(
         />
       ),
       enableSorting: true,
+      sortFn: 'alphanumeric',
       filterFn: 'fuzzy',
       cell: ({ row }) => (
         <ProductHoverPreview
@@ -72,6 +73,7 @@ function createColumns(
         />
       ),
       enableSorting: true,
+      sortFn: 'alphanumeric',
     },
     {
       accessorKey: 'url',
@@ -96,7 +98,7 @@ function createColumns(
         />
       ),
       enableSorting: true,
-      sortingFn: (rowA, rowB, columnId) => {
+      sortFn: (rowA, rowB, columnId) => {
         const a =
           rowA.getValue<number | null>(columnId) ?? Number.NEGATIVE_INFINITY
         const b =

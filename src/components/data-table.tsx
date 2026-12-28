@@ -1,9 +1,12 @@
 import {
+  columnFilteringFeature,
+  createFilteredRowModel,
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  tableFeatures,
+  useTable,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { useState } from 'react'
@@ -11,6 +14,7 @@ import type {
   ColumnDef,
   ColumnFiltersState,
   FilterFn,
+  RowData,
   SortingState,
 } from '@tanstack/react-table'
 import {
@@ -23,13 +27,11 @@ import {
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
-declare module '@tanstack/react-table' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-}
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, filterValue: string) => {
+const fuzzyFilter: FilterFn<any, any> = (
+  row,
+  columnId,
+  filterValue: string,
+) => {
   const value = String(row.getValue(columnId)).toLowerCase()
   const filter = filterValue.toLowerCase()
   let filterIdx = 0
@@ -39,8 +41,22 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, filterValue: string) => {
   return filterIdx === filter.length
 }
 
-type DataTableProps<TData, TValue> = {
-  columns: Array<ColumnDef<TData, TValue>>
+const features = tableFeatures({
+  columnFilteringFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: { fuzzy: fuzzyFilter },
+  sortFns: { alphanumeric: sortFn_alphanumeric },
+})
+
+export type DataTableColumnDef<TData extends RowData> = ColumnDef<
+  typeof features,
+  TData
+>
+
+type DataTableProps<TData extends RowData> = {
+  columns: Array<DataTableColumnDef<TData>>
   data: Array<TData>
   filterColumnId?: string
   getRowClassName?: (row: TData) => string | undefined
@@ -70,24 +86,21 @@ function SortHeaderButton({
   )
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData>({
   columns,
   data,
   filterColumnId,
   getRowClassName,
-}: DataTableProps<TData, TValue>) {
+}: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
-    filterFns: { fuzzy: fuzzyFilter },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
       columnFilters,
@@ -136,10 +149,9 @@ export function DataTable<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
                   className={getRowClassName?.(row.original)}
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getAllCells().map((cell) => (
                     <TableCell
                       key={cell.id}
                       className={cn(
